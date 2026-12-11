@@ -53,7 +53,7 @@ import { ensurePermissions } from "@/lib/permissions";
 import { usePostProcess, type AfterStep } from "@/lib/postprocess";
 import { AfterCard, AFTER_COUNTDOWN_MS } from "@/components/AfterCard";
 import { downloadLanguage, MarkdownSwitch, RoomMenu, StartOptions, type StartChoice } from "@/components/StartOptions";
-import { countBucket, minutesBucket, setAnalyticsAllowed, track } from "@/lib/analytics";
+import { countBucket, hangBucket, minutesBucket, setAnalyticsAllowed, track } from "@/lib/analytics";
 import { introducedName, matchName } from "@/lib/intro";
 import { reveal } from "@/lib/reveal";
 import { finalModels, finalPassModel, finalPassRtf } from "@/lib/finalpass";
@@ -1438,7 +1438,20 @@ export default function App() {
       markdown: settings.saveMarkdown,
       meetings: countBucket(state.summaries.length),
     });
+    // The last session ended badly (a crash, a hang ended by force, the system closing it):
+    // whether it was recording, whether the window hung, and where Rust panicked (health.rs).
+    backend
+      .previousSession()
+      .then((last) => last && track("unclean_exit", { recording: last.recording, hung: last.hung, panic: last.panic ?? "no" }))
+      .catch(() => {});
   }, [state.loaded, onboarding.open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The window stopped answering for 10 s or more, and came back.
+  useEffect(() => {
+    if (!backend.isTauri()) return;
+    const un = backend.onAppHung((seconds) => track("app_hang", { seconds: hangBucket(seconds), recording: !!recordingRef.current }));
+    return () => void un.then((f) => f());
+  }, []);
 
   // Recording stopped: back to the full window, where the cover and processing show.
   useEffect(() => {

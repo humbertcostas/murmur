@@ -37,6 +37,14 @@ export function minutesBucket(seconds: number): string {
   return ">120";
 }
 
+/** A hang's length as a range: "10-30", "30-60", "60-300", ">300" (seconds). */
+export function hangBucket(seconds: number): string {
+  if (seconds < 30) return "10-30";
+  if (seconds < 60) return "30-60";
+  if (seconds < 300) return "60-300";
+  return ">300";
+}
+
 /** A count as a range: "0", "1-5", "6-20", "21-50", ">50". */
 export function countBucket(n: number): string {
   if (n <= 0) return "0";

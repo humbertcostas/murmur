@@ -90,6 +90,11 @@ export const showStoppedToast = (meetingId: string, subtitle: string, seconds: n
   invoke<void>("show_stopped_toast", { meetingId, subtitle, seconds });
 /** "Continua la gravació" on that alert. */
 /** The microphone stopped sending sound while recording (true), or came back (false). */
+/** How the last session ended, if badly (health.rs): to report it anonymously. */
+export type PreviousSession = { recording: boolean; hung: boolean; panic: string | null };
+export const previousSession = () => invoke<PreviousSession | null>("previous_session");
+/** The window stopped answering for a while and now answers again: how many seconds. */
+export const onAppHung = (fn: (seconds: number) => void) => listen<number>("app-hung", (e) => fn(e.payload));
 export const onMicLost = (fn: (lost: boolean) => void) => listen<boolean>("mic-lost", (e) => fn(e.payload));
 /** Opens the folder with Murmur's log (logfile.rs), to send it when something goes wrong. */
 export const showLog = () => invoke<void>("show_log");

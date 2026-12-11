@@ -7,6 +7,7 @@ pub mod calendar;
 pub mod capture;
 pub mod feedback;
 pub mod gate;
+pub mod health;
 pub mod ics;
 pub mod import;
 pub mod keychain;
@@ -857,6 +858,7 @@ static RESTARTING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// (punctuation, the speaker check, a summary), and the app aborts on the way out. Everything
 /// worth keeping is already on disk: the database commits as it goes, and the log is flushed here.
 fn quit_now(app: &AppHandle) {
+    health::clean_exit();
     log::logger().flush();
     app.cleanup_before_exit();
     if RESTARTING.load(std::sync::atomic::Ordering::SeqCst) {
@@ -1643,6 +1645,12 @@ fn mobile_cancel_pairing(app: AppHandle) -> Result<(), String> {
     mobile::cancel_pairing(&app).map_err(|e| format!("{e:#}"))
 }
 
+/// How the last session ended, if badly (health.rs): the interface reports it, anonymously.
+#[tauri::command]
+fn previous_session() -> Option<health::Previous> {
+    health::previous()
+}
+
 #[tauri::command]
 fn mobile_set_history(app: AppHandle, history: mobile::History) -> Result<(), String> {
     mobile::set_history(&app, history).map_err(|e| format!("{e:#}"))
@@ -2033,6 +2041,7 @@ pub fn run() {
             if let Some(dir) = logfile::dir(app.handle()) {
                 logfile::init(&dir);
             }
+            health::init(app.handle());
             // The standard macOS menus (Edit gives copy/paste), with our own About window and
             // Settings… in the app menu.
             let menu = tauri::menu::Menu::default(app.handle())?;
@@ -2155,6 +2164,7 @@ pub fn run() {
             mobile_cancel_pairing,
             mobile_unpair,
             mobile_set_history,
+            previous_session,
             discard_audio,
             feedback_available,
             feedback_preview,

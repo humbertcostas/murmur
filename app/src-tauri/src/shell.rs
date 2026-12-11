@@ -164,6 +164,7 @@ pub fn show_main(app: &AppHandle) {
 pub fn set_recording(app: &AppHandle, recording: bool) {
     shell(app).recording.store(recording, Ordering::Relaxed);
     crate::gate::set_recording(recording);
+    crate::health::set_recording(recording);
     on_main(app, move |app| {
         if recording {
             hide_toast(app);
