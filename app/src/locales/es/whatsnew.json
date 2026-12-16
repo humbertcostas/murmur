@@ -6,6 +6,20 @@
   "dontShow": "No volver a mostrar",
   "ok": "Entendido",
   "releases": {
+    "0.19.8": [
+      {
+        "title": "Conectar el móvil, también con una VPN",
+        "text": "Si el ordenador tenía una VPN activada, el móvil no lo encontraba al escanear el código. Ahora el código lleva las direcciones de la red local, y el móvil llega igualmente.",
+        "link": "mobile",
+        "linkLabel": "Configuración › Móvil"
+      },
+      {
+        "title": "Avisos anónimos cuando Murmur se cuelga",
+        "text": "Si tienes activadas las estadísticas de uso, Murmur nos avisa cuando se cuelga o se cierra mal, para poder arreglarlo. Nunca va nada de las reuniones.",
+        "link": "general",
+        "linkLabel": "Configuración › General"
+      }
+    ],
     "0.19.7": [
       {
         "title": "Las novedades, siempre a mano",

@@ -6,6 +6,20 @@
   "dontShow": "Don't show this again",
   "ok": "Got It",
   "releases": {
+    "0.19.8": [
+      {
+        "title": "Connect your phone, also with a VPN",
+        "text": "If the computer had a VPN on, the phone couldn't find it after scanning the code. Now the code carries the local network's addresses, and the phone gets there anyway.",
+        "link": "mobile",
+        "linkLabel": "Settings › Phone"
+      },
+      {
+        "title": "Anonymous reports when Murmur hangs",
+        "text": "If usage statistics are on, Murmur lets us know when it hangs or closes badly, so we can fix it. Nothing from your meetings ever goes with it.",
+        "link": "general",
+        "linkLabel": "Settings › General"
+      }
+    ],
     "0.19.7": [
       {
         "title": "What's new, always at hand",

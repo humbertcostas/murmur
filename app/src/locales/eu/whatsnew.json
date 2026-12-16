@@ -6,6 +6,20 @@
   "dontShow": "Ez erakutsi berriro",
   "ok": "Ados",
   "releases": {
+    "0.19.8": [
+      {
+        "title": "Konektatu mugikorra, baita VPN batekin ere",
+        "text": "Ordenagailuak VPN bat aktibatuta bazuen, mugikorrak ez zuen aurkitzen kodea eskaneatzean. Orain kodeak sare lokaleko helbideak dakartza, eta mugikorra iristen da hala ere.",
+        "link": "mobile",
+        "linkLabel": "Ezarpenak › Mugikorra"
+      },
+      {
+        "title": "Abisu anonimoak Murmur blokeatzen denean",
+        "text": "Erabilera-estatistikak aktibatuta badituzu, Murmurrek abisatu egiten digu blokeatzen denean edo gaizki ixten denean, konpondu ahal izateko. Bileretako ezer ez da inoiz bidaltzen.",
+        "link": "general",
+        "linkLabel": "Ezarpenak › Orokorra"
+      }
+    ],
     "0.19.7": [
       {
         "title": "Berritasunak, beti eskura",

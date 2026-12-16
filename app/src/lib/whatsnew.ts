@@ -7,6 +7,7 @@ import i18n, { t } from "./i18n";
  * Every version brings at least one, also the ones that only fix something.
  */
 export const RELEASES: { version: string; date: string }[] = [
+  { version: "0.19.8", date: "2026-12-16" },
   { version: "0.19.7", date: "2026-12-10" },
   { version: "0.19.6", date: "2026-12-10" },
   { version: "0.19.5", date: "2026-12-09" },

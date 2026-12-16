@@ -6,6 +6,20 @@
   "dontShow": "No ho tornis a mostrar",
   "ok": "Entesos",
   "releases": {
+    "0.19.8": [
+      {
+        "title": "Connectar el mòbil, també amb una VPN",
+        "text": "Si l'ordinador tenia una VPN activada, el mòbil no el trobava en escanejar el codi. Ara el codi porta les adreces de la xarxa local, i el mòbil hi arriba igualment.",
+        "link": "mobile",
+        "linkLabel": "Configuració › Mòbil"
+      },
+      {
+        "title": "Avisos anònims quan Murmur es penja",
+        "text": "Si tens activades les estadístiques d'ús, Murmur ens avisa quan es penja o es tanca malament, per poder-ho arreglar. Mai hi va res de les reunions.",
+        "link": "general",
+        "linkLabel": "Configuració › General"
+      }
+    ],
     "0.19.7": [
       {
         "title": "Les novetats, sempre a mà",
