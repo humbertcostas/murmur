@@ -19,7 +19,12 @@ use serde_json::Value;
 use crate::{Murmur, MurmurError, Result, lock};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
-/// A computer busy with a long file still answers well within this.
+/// The handshake is a few small messages: a computer that takes longer isn't answering.
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(6);
+/// All the candidates together: past this, the phone says it can't find the computer instead of
+/// spinning (a network that lets the connection through but not the answer).
+const REACH_BUDGET: Duration = Duration::from_secs(20);
+/// Once connected: a computer busy with a long file still answers well within this.
 const IO_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// What the phone remembers about syncing, per meeting.
@@ -114,7 +119,12 @@ fn addresses(code: &PairingCode) -> Vec<String> {
 fn reach<T>(candidates: &[String], mut handshake: impl FnMut(TcpStream) -> anyhow::Result<T>) -> Result<(String, T)> {
     let mut refused = false;
     let mut seen = BTreeSet::new();
+    let began = std::time::Instant::now();
     for candidate in candidates {
+        if began.elapsed() > REACH_BUDGET {
+            log_debug("out of time");
+            break;
+        }
         if !seen.insert(candidate.clone()) {
             continue;
         }
@@ -122,10 +132,18 @@ fn reach<T>(candidates: &[String], mut handshake: impl FnMut(TcpStream) -> anyho
         let addrs: Vec<SocketAddr> = addrs.collect();
         for addr in addrs {
             let Ok(stream) = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT) else { continue };
-            let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
-            let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
+            let _ = stream.set_read_timeout(Some(HANDSHAKE_TIMEOUT));
+            let _ = stream.set_write_timeout(Some(HANDSHAKE_TIMEOUT));
+            // The same socket, to give it the longer timeouts once the handshake is through.
+            let socket = stream.try_clone().ok();
             match handshake(stream) {
-                Ok(t) => return Ok((candidate.clone(), t)),
+                Ok(t) => {
+                    if let Some(socket) = socket {
+                        let _ = socket.set_read_timeout(Some(IO_TIMEOUT));
+                        let _ = socket.set_write_timeout(Some(IO_TIMEOUT));
+                    }
+                    return Ok((candidate.clone(), t));
+                }
                 // It answered but it isn't this phone's computer (another one on the network, or
                 // ours after it unpaired this phone).
                 Err(e) => {

@@ -6559,6 +6559,7 @@ dependencies = [
  "crossbeam-channel",
  "dirs 6.0.0",
  "getrandom 0.3.4",
+ "if-addrs",
  "keyring",
  "libc",
  "libpulse-binding",

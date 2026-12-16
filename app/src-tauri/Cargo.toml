@@ -63,6 +63,8 @@ dirs = "6"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # Phones (mobile.rs): Bonjour on the local network and the pairing QR.
 mdns-sd = "0.13"
+# The computer's addresses on the local network, for the pairing code (mobile.rs).
+if-addrs = "0.13"
 # Notion (notion.rs): PKCE.
 base64 = "0.22"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }

@@ -173,9 +173,10 @@
     "done": "{{name}} gailuarekin konektatuta",
     "notACode": "Kode hau ez da Murmurrena.",
     "expired": "Kodea ez dago jada ordenagailuaren pantailan. Ireki berriro Konektatu mugikor bat.",
-    "unreachable": "Ez dut ordenagailua aurkitzen. Egiaztatu biak wifi berean daudela.",
+    "unreachable": "Ez dut ordenagailua aurkitzen. Egiaztatu biak wifi berean daudela eta ordenagailuak ez duela VPNrik aktibatuta. Wifi batzuek (lanekoak, unibertsitatekoak edo hoteletakoak) ez diete gailuei elkarrekin hitz egiten uzten: probatu iPhonearen konexio partekatuarekin.",
     "noCamera": "Murmurrek kamera behar du kodea irakurtzeko. Baimena iPhonearen Ezarpenetan eman diezaiokezu.",
-    "openSettings": "Ireki Ezarpenak"
+    "openSettings": "Ireki Ezarpenak",
+    "localNetwork": "Murmurrek ez du baimenik ordenagailua sarean bilatzeko. Aktibatu Ezarpenak › Pribatutasuna eta segurtasuna › Sare lokala › Murmur atalean."
   },
   "cover": {
     "tone": "Tonua",

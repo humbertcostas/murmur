@@ -243,6 +243,48 @@ fn local_address() -> Option<String> {
     Some(socket.local_addr().ok()?.ip().to_string())
 }
 
+/// A network interface the phone can't reach this computer through: a VPN tunnel, a virtual
+/// machine's, AirDrop's own.
+fn is_tunnel(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    ["utun", "ipsec", "ppp", "tun", "tap", "wg", "awdl", "llw", "vmnet", "vboxnet", "docker", "veth", "zt", "tailscale", "anpi"]
+        .iter()
+        .any(|prefix| name.starts_with(prefix))
+}
+
+/// This computer's addresses for the pairing code, private IPv4 only: the one it goes out by
+/// first, unless it's a VPN's, then its other ones. With a VPN on, the one it goes out by is the
+/// tunnel's, which the phone can't reach; the Wi-Fi's is still there.
+fn lan_addresses() -> (Vec<String>, Option<String>) {
+    let interfaces: Vec<(String, std::net::Ipv4Addr)> = if_addrs::get_if_addrs()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|i| match i.ip() {
+            std::net::IpAddr::V4(ip) if !ip.is_loopback() && ip.is_private() => Some((i.name, ip)),
+            _ => None,
+        })
+        .collect();
+    let default = local_address();
+    let default_interface = default.as_ref().and_then(|d| interfaces.iter().find(|(_, ip)| ip.to_string() == *d)).map(|(n, _)| n.clone());
+    let mut out: Vec<String> = vec![];
+    if let (Some(d), Some(name)) = (&default, &default_interface) {
+        if !is_tunnel(name) {
+            out.push(d.clone());
+        }
+    }
+    for (name, ip) in &interfaces {
+        let ip = ip.to_string();
+        if !is_tunnel(name) && !out.contains(&ip) && out.len() < 4 {
+            out.push(ip);
+        }
+    }
+    // Nothing better: the one it goes out by (a public address, a network we don't recognise).
+    if out.is_empty() {
+        out.extend(default.clone());
+    }
+    (out, default_interface)
+}
+
 impl Mobile {
     fn phones(&self, app: &AppHandle) -> Vec<Phone> {
         let mut inner = self.0.lock().unwrap();
@@ -344,12 +386,20 @@ pub fn start_pairing(app: &AppHandle) -> Result<Code> {
     crate::keychain::random_bytes(&mut secret);
     app.state::<Mobile>().0.lock().unwrap().pairing = Some(Pairing { secret, until: Instant::now() + Duration::from_secs(sync::PAIRING_TTL_S) });
     let port = refresh(app)?.ok_or_else(|| anyhow!(tr!("mobile_no_network")))?;
+    let (addrs, default_interface) = lan_addresses();
+    // Only local network addresses and interface names (en0, utun3): what tells why a phone
+    // doesn't find this computer (a VPN, a network that keeps devices apart).
+    log::info!(
+        "mobile: pairing code shown, port {port}, addresses {addrs:?}, going out by {}{}",
+        default_interface.as_deref().unwrap_or("?"),
+        if default_interface.as_deref().is_some_and(is_tunnel) { " (a VPN: left out of the code)" } else { "" }
+    );
     let code = PairingCode {
         version: sync::VERSION,
         name: computer_name(),
         key: keys.public,
         secret,
-        addrs: local_address().into_iter().collect(),
+        addrs: addrs.clone(),
         port,
     };
     let uri = code.to_uri();
@@ -468,12 +518,27 @@ struct Received {
 }
 
 fn handle(app: &AppHandle, stream: TcpStream) -> Result<()> {
+    let from = stream.peer_addr().map(|a| a.ip().to_string()).unwrap_or_default();
+    log::info!("mobile: a connection from {from}");
+    let result = serve_phone(app, stream);
+    match &result {
+        Ok((received, sent)) => log::info!("mobile: phone done ({received} meetings received, {sent} sent back)"),
+        // The caller logs the error.
+        Err(_) => {}
+    }
+    result.map(|_| ())
+}
+
+/// One phone's connection: what it sends, what goes back. Returns how many of each.
+fn serve_phone(app: &AppHandle, stream: TcpStream) -> Result<(u32, u32)> {
+    let (mut received, mut sent) = (0u32, 0u32);
     stream.set_nonblocking(false)?;
     stream.set_read_timeout(Some(IDLE))?;
     let mobile = app.state::<Mobile>();
     let paired: Vec<[u8; 32]> = mobile.phones(app).iter().filter_map(|p| unhex(&p.id)).collect();
     let secret = mobile.pairing_secret();
     let (mut session, arrival) = sync::accept(stream, &keys()?, &Accept { pairing_secret: secret.as_ref(), paired: &paired }, &computer_name())?;
+    log::info!("mobile: {}", if arrival == Arrival::Paired { "a new phone paired" } else { "a paired phone connected" });
     let id = hex(&session.remote);
     let mut phones = mobile.phones(app);
     if arrival == Arrival::Paired {
@@ -512,6 +577,7 @@ fn handle(app: &AppHandle, stream: TcpStream) -> Result<()> {
                 match placed {
                     Ok(fresh) => {
                         session.send(&Msg::Stored { meeting_id: meeting_id.clone() })?;
+                        received += 1;
                         if fresh {
                             let _ = app.emit("mobile-meeting", Received { meeting_id, phone: session.remote_name.clone() });
                         }
@@ -523,6 +589,7 @@ fn handle(app: &AppHandle, stream: TcpStream) -> Result<()> {
                 let changed = crate::with_db(app, |db| db.changed_for_device(&id, since)).map_err(|e| anyhow!(e))?;
                 for (meeting, revised_at) in changed {
                     session.send(&Msg::Results { meeting: for_phone(meeting), revised_at, computer: false })?;
+                    sent += 1;
                 }
                 // This computer's own meetings, to phones that take them (they say what they have).
                 if let (Some(known), Some(after)) = (known, history(app).after(now())) {
@@ -534,14 +601,15 @@ fn handle(app: &AppHandle, stream: TcpStream) -> Result<()> {
                         }
                         let Some(meeting) = crate::with_db(app, |db| db.get(&meeting_id)).map_err(|e| anyhow!(e))? else { continue };
                         session.send(&Msg::Results { meeting: for_phone(meeting), revised_at, computer: true })?;
+                        sent += 1;
                     }
                 }
                 session.send(&Msg::Bye)?;
             }
-            Ok(Incoming::Msg(Msg::Bye)) => return Ok(()),
+            Ok(Incoming::Msg(Msg::Bye)) => return Ok((received, sent)),
             Ok(other) => return Err(anyhow!("unexpected {other:?}")),
             // The phone went away (out of the network, locked): it'll carry on next time.
-            Err(e) if e.downcast_ref::<std::io::Error>().is_some() => return Ok(()),
+            Err(e) if e.downcast_ref::<std::io::Error>().is_some() => return Ok((received, sent)),
             Err(e) => return Err(e),
         }
     }
@@ -608,6 +676,20 @@ mod tests {
         assert_eq!(History::Week.after(now), Some(93.0 * 86_400_000.0));
         assert_eq!(History::Quarter.after(now), Some(9.0 * 86_400_000.0));
         assert_eq!(serde_json::from_str::<Settings>("{}").unwrap().history, History::None);
+    }
+
+    #[test]
+    fn the_pairing_code_leaves_out_vpns_and_keeps_the_local_network() {
+        for tunnel in ["utun3", "ipsec0", "ppp0", "wg0", "awdl0", "tailscale0"] {
+            assert!(is_tunnel(tunnel), "{tunnel}");
+        }
+        for lan in ["en0", "en1", "eth0", "wlan0", "Wi-Fi"] {
+            assert!(!is_tunnel(lan), "{lan}");
+        }
+        // This computer's, whatever it has: private IPv4 only, never more than four.
+        let (addrs, via) = lan_addresses();
+        println!("pairing addresses here: {addrs:?} (going out by {via:?})");
+        assert!(addrs.len() <= 4);
     }
 
     #[test]

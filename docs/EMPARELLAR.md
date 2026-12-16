@@ -17,8 +17,9 @@ Com es connecten Murmur per a mòbil ([MOBIL.md](MOBIL.md)) i l'ordinador perqu�
    - el nom de l'ordinador («MacBook de Quico»);
    - la seva clau pública (X25519, 32 bytes);
    - un secret d'un sol ús de 32 bytes, que només serveix per a aquest emparellament;
-   - les adreces locals i el port, com a pista (es tornen a buscar amb Bonjour).
-3. El mòbil llegeix el QR, es connecta i fa la presentació xifrada (`Noise_IKpsk2`) amb la clau de l'ordinador que porta el QR i el secret d'un sol ús. Si l'ordinador no és el del QR, la presentació no es pot completar. Tot seguit, cadascun envia un primer missatge xifrat amb el seu nom: l'ordinador només recorda el mòbil quan rep el d'ell, perquè és el que demostra que tenia el secret.
+   - les adreces locals i el port, com a pista (es tornen a buscar amb Bonjour): les IPv4 privades de l'ordinador, fins a quatre, primer la de la xarxa per on surt, i mai les d'una VPN (`utun`, `ipsec`, `wg`…) ni les de màquines virtuals, que el mòbil no pot fer servir. Amb una VPN activa, l'ordinador surt pel túnel, i abans el QR només portava aquella adreça.
+3. El mòbil llegeix el QR, prova les adreces (3 s per connectar, 6 s per a la presentació, i com a molt 20 s entre totes; després, «No trobo l'ordinador», amb els consells de la VPN i la wifi, o el permís de «Xarxa local» si l'ha denegat), es connecta i fa la presentació xifrada (`Noise_IKpsk2`) amb la clau de l'ordinador que porta el QR i el secret d'un sol ús. Si l'ordinador no és el del QR, la presentació no es pot completar. Tot seguit, cadascun envia un primer missatge xifrat amb el seu nom: l'ordinador només recorda el mòbil quan rep el d'ell, perquè és el que demostra que tenia el secret.
+   L'ordinador apunta al registre el codi que mostra (el port, les adreces i la interfície per on surt) i cada connexió que li arriba, amb quantes reunions rep i torna.
 4. L'ordinador ho confirma a la pantalla: «L'iPhone de Quico s'ha connectat». A partir d'aquí cadascun desa la clau de l'altre.
 
 El QR demostra que el mòbil era davant de la pantalla: ningú altre de la xarxa el pot haver vist.

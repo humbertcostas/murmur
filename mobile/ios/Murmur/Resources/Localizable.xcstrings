@@ -4467,6 +4467,35 @@
         }
       }
     },
+    "pair.localNetwork": {
+      "extractionState": "manual",
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murmur no té permís per buscar l'ordinador a la xarxa. Activa'l a Configuració › Privadesa i seguretat › Xarxa local › Murmur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murmur no tiene permiso para buscar el ordenador en la red. Actívalo en Ajustes › Privacidad y seguridad › Red local › Murmur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murmur isn't allowed to look for the computer on the network. Turn it on in Settings › Privacy & Security › Local Network › Murmur."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murmurrek ez du baimenik ordenagailua sarean bilatzeko. Aktibatu Ezarpenak › Pribatutasuna eta segurtasuna › Sare lokala › Murmur atalean."
+          }
+        }
+      }
+    },
     "pair.noCamera": {
       "extractionState": "manual",
       "localizations": {
@@ -4676,25 +4705,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "No trobo l'ordinador. Comprova que tots dos són a la mateixa wifi."
+            "value": "No trobo l'ordinador. Comprova que tots dos són a la mateixa wifi i que l'ordinador no té cap VPN activada. Algunes wifis (de la feina, la universitat o un hotel) no deixen que els aparells es parlin: prova-ho amb el punt d'accés personal de l'iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No encuentro el ordenador. Comprueba que los dos están en la misma wifi."
+            "value": "No encuentro el ordenador. Comprueba que los dos están en la misma wifi y que el ordenador no tiene ninguna VPN activada. Algunas wifis (del trabajo, la universidad o un hotel) no dejan que los aparatos se hablen: pruébalo con el punto de acceso personal del iPhone."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Can't find the computer. Check both are on the same Wi-Fi."
+            "value": "I can't find the computer. Check that both are on the same Wi-Fi and that the computer has no VPN on. Some Wi-Fi networks (at work, a university or a hotel) don't let devices talk to each other: try it with the iPhone's Personal Hotspot."
           }
         },
         "eu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez dut ordenagailua aurkitzen. Egiaztatu biak wifi berean daudela."
+            "value": "Ez dut ordenagailua aurkitzen. Egiaztatu biak wifi berean daudela eta ordenagailuak ez duela VPNrik aktibatuta. Wifi batzuek (lanekoak, unibertsitatekoak edo hoteletakoak) ez diete gailuei elkarrekin hitz egiten uzten: probatu iPhonearen konexio partekatuarekin."
           }
         }
       }

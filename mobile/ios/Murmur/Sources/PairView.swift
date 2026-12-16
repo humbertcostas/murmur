@@ -109,8 +109,17 @@ struct PairView: View {
         case .done(let name):
             Label(L("pair.done", name), systemImage: "checkmark.circle.fill").font(.system(size: 15, weight: .semibold))
         case .problem(let message):
-            Label(message, systemImage: "exclamationmark.triangle").font(.system(size: 15, weight: .medium))
-                .foregroundStyle(palette.textPrimary)
+            VStack(spacing: 10) {
+                Label(message, systemImage: "exclamationmark.triangle").font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(palette.textPrimary)
+                // "Xarxa local" turned off: straight to Murmur's page in Settings.
+                if Discovery.denied {
+                    Button(L("pair.openSettings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .font(.system(size: 15, weight: .semibold))
+                }
+            }
         }
     }
 

@@ -173,9 +173,10 @@
     "done": "Conectado con {{name}}",
     "notACode": "Este código no es de Murmur.",
     "expired": "El código ya no está en la pantalla del ordenador. Vuelve a abrir Conectar un móvil.",
-    "unreachable": "No encuentro el ordenador. Comprueba que los dos están en la misma wifi.",
+    "unreachable": "No encuentro el ordenador. Comprueba que los dos están en la misma wifi y que el ordenador no tiene ninguna VPN activada. Algunas wifis (del trabajo, la universidad o un hotel) no dejan que los aparatos se hablen: pruébalo con el punto de acceso personal del iPhone.",
     "noCamera": "Murmur necesita la cámara para leer el código. Puedes darle permiso en los Ajustes del iPhone.",
-    "openSettings": "Abrir Ajustes"
+    "openSettings": "Abrir Ajustes",
+    "localNetwork": "Murmur no tiene permiso para buscar el ordenador en la red. Actívalo en Ajustes › Privacidad y seguridad › Red local › Murmur."
   },
   "cover": {
     "tone": "Tono",

@@ -174,6 +174,7 @@
     <string name="pair_done">Conectado con %1$s</string>
     <string name="pair_expired">El código ya no está en la pantalla del ordenador. Vuelve a abrir Conectar un móvil.</string>
     <string name="pair_heading">Escanea el código del ordenador</string>
+    <string name="pair_localNetwork">Murmur no tiene permiso para buscar el ordenador en la red. Actívalo en Ajustes › Privacidad y seguridad › Red local › Murmur.</string>
     <string name="pair_noCamera">Murmur necesita la cámara para leer el código. Puedes darle permiso en los Ajustes del iPhone.</string>
     <string name="pair_notACode">Este código no es de Murmur.</string>
     <string name="pair_openSettings">Abrir Ajustes</string>
@@ -181,7 +182,7 @@
     <string name="pair_step2">Ve a Ajustes › Móvil › Conectar un móvil.</string>
     <string name="pair_step3">Apunta el teléfono hacia él.</string>
     <string name="pair_title">Conectar el ordenador</string>
-    <string name="pair_unreachable">No encuentro el ordenador. Comprueba que los dos están en la misma wifi.</string>
+    <string name="pair_unreachable">No encuentro el ordenador. Comprueba que los dos están en la misma wifi y que el ordenador no tiene ninguna VPN activada. Algunas wifis (del trabajo, la universidad o un hotel) no dejan que los aparatos se hablen: pruébalo con el punto de acceso personal del iPhone.</string>
     <string name="rec_back">Vuelve a la lista</string>
     <string name="rec_backToLive">Volver al directo</string>
     <string name="rec_closedText">Abre la app: la reunión se recupera con el audio que tenía.</string>

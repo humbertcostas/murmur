@@ -174,6 +174,7 @@
     <string name="pair_done">Connectat amb %1$s</string>
     <string name="pair_expired">El codi ja no és a la pantalla de l\'ordinador. Torna a obrir Connecta un mòbil.</string>
     <string name="pair_heading">Escaneja el codi de l\'ordinador</string>
+    <string name="pair_localNetwork">Murmur no té permís per buscar l\'ordinador a la xarxa. Activa\'l a Configuració › Privadesa i seguretat › Xarxa local › Murmur.</string>
     <string name="pair_noCamera">Murmur necessita la càmera per llegir el codi. Pots donar-li permís a la Configuració de l\'iPhone.</string>
     <string name="pair_notACode">Aquest codi no és de Murmur.</string>
     <string name="pair_openSettings">Obre la Configuració</string>
@@ -181,7 +182,7 @@
     <string name="pair_step2">Ves a Configuració › Mòbil › Connecta un mòbil.</string>
     <string name="pair_step3">Apunta-hi el telèfon.</string>
     <string name="pair_title">Connecta l\'ordinador</string>
-    <string name="pair_unreachable">No trobo l\'ordinador. Comprova que tots dos són a la mateixa wifi.</string>
+    <string name="pair_unreachable">No trobo l\'ordinador. Comprova que tots dos són a la mateixa wifi i que l\'ordinador no té cap VPN activada. Algunes wifis (de la feina, la universitat o un hotel) no deixen que els aparells es parlin: prova-ho amb el punt d\'accés personal de l\'iPhone.</string>
     <string name="rec_back">Torna a la llista</string>
     <string name="rec_backToLive">Torna al directe</string>
     <string name="rec_closedText">Obre l\'app: la reunió es recupera amb l\'àudio que tenia.</string>

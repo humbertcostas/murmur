@@ -173,9 +173,10 @@
     "done": "Connected to {{name}}",
     "notACode": "This isn't a Murmur code.",
     "expired": "The code isn't on the computer's screen any more. Open Connect a Phone again.",
-    "unreachable": "Can't find the computer. Check both are on the same Wi-Fi.",
+    "unreachable": "I can't find the computer. Check that both are on the same Wi-Fi and that the computer has no VPN on. Some Wi-Fi networks (at work, a university or a hotel) don't let devices talk to each other: try it with the iPhone's Personal Hotspot.",
     "noCamera": "Murmur needs the camera to read the code. You can allow it in the iPhone's Settings.",
-    "openSettings": "Open Settings"
+    "openSettings": "Open Settings",
+    "localNetwork": "Murmur isn't allowed to look for the computer on the network. Turn it on in Settings › Privacy & Security › Local Network › Murmur."
   },
   "cover": {
     "tone": "Tone",

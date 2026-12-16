@@ -64,6 +64,10 @@ struct PairedComputer: Codable, Equatable {
 /// announce is random, so every one is a candidate; the handshake tells which is ours. The first
 /// search is what makes iOS ask for the local network permission.
 enum Discovery {
+    /// The last search was refused: the person said no to "Xarxa local" (Settings › Privacy ›
+    /// Local Network), and nothing on the network can be reached until it's on.
+    nonisolated(unsafe) static var denied = false
+
     static func find(timeout: TimeInterval = 2) async -> [String] {
         await withCheckedContinuation { continuation in
             let queue = DispatchQueue(label: "murmur.discovery")
@@ -100,6 +104,14 @@ enum Discovery {
                         connection.cancel()
                     }
                     connection.start(queue: queue)
+                }
+            }
+            browser.stateUpdateHandler = { state in
+                switch state {
+                case .ready: Discovery.denied = false
+                case .waiting(let error), .failed(let error):
+                    if case let .dns(code) = error, code == DNSServiceErrorType(kDNSServiceErr_PolicyDenied) { Discovery.denied = true }
+                default: break
                 }
             }
             browser.start(queue: queue)
@@ -145,7 +157,7 @@ extension Store {
             switch error {
             case .NotACode: throw SyncProblem(message: L("pair.notACode"))
             case .CodeExpired: throw SyncProblem(message: L("pair.expired"))
-            case .Unreachable: throw SyncProblem(message: L("pair.unreachable"))
+            case .Unreachable: throw SyncProblem(message: L(Discovery.denied ? "pair.localNetwork" : "pair.unreachable"))
             default: throw SyncProblem(message: L("sync.failed", error.localizedDescription))
             }
         }
@@ -202,7 +214,7 @@ extension Store {
         } catch let error as MurmurError {
             switch error {
             case .Busy: break
-            case .Unreachable: syncProblem = L("sync.unreachable")
+            case .Unreachable: syncProblem = L(Discovery.denied ? "pair.localNetwork" : "sync.unreachable")
             case .NotPaired: syncProblem = L("sync.notPaired")
             default: syncProblem = L("sync.failed", error.localizedDescription)
             }
